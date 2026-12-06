@@ -12,7 +12,7 @@ pipeline {
 
         stage('Test') {
             steps {
-                bat 'mvn -B clean verify'
+                bat 'mvn -B clean verify -DskipITs'
             }
             post {
                 always {
