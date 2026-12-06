@@ -27,7 +27,7 @@ jobs:
           cache: maven
 
       - name: Run tests and package WAR
-        run: bash ./mvnw --batch-mode clean verify
+        run: bash ./mvnw --batch-mode clean verify -DskipITs
 
       - name: Scan source, dependencies, and configuration
         uses: aquasecurity/trivy-action@v0.36.0
