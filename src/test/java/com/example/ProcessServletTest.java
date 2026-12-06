@@ -40,7 +40,7 @@ public class ProcessServletTest {
 
     @Test
     public void testDoPost_WithBlankUsernameUsesFallback() throws Exception {
-        when(request.getParameter("username")).thenReturn("");
+        when(request.getParameter("username")).thenReturn(" ");
         when(request.getRequestDispatcher("/result.jsp")).thenReturn(dispatcher);
 
         servlet.doPost(request, response);
