@@ -35,6 +35,8 @@ spec:
             - name: http
               containerPort: 8080
           volumeMounts:
+            - name: tomcat-catalina-conf
+              mountPath: /usr/local/tomcat/conf/Catalina/localhost
             - name: tomcat-temp
               mountPath: /usr/local/tomcat/temp
             - name: tomcat-work
@@ -42,6 +44,8 @@ spec:
             - name: tomcat-logs
               mountPath: /usr/local/tomcat/logs
       volumes:
+        - name: tomcat-catalina-conf
+          emptyDir: {}
         - name: tomcat-temp
           emptyDir: {}
         - name: tomcat-work

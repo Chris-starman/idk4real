@@ -29,11 +29,20 @@ jobs:
       - name: Run tests and package WAR
         run: bash ./mvnw --batch-mode clean verify -DskipITs
 
+      - name: Cache Trivy vulnerability database
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/trivy
+          key: trivy-db-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            trivy-db-${{ runner.os }}-
+
       - name: Scan source, dependencies, and configuration
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
+          cache-dir: ~/.cache/trivy
           scanners: vuln,secret,misconfig
           severity: HIGH,CRITICAL
           ignore-unfixed: true
@@ -47,6 +56,7 @@ jobs:
         with:
           scan-type: image
           image-ref: idk4real-server:${{ github.sha }}
+          cache-dir: ~/.cache/trivy
           scanners: vuln,secret,misconfig
           severity: HIGH,CRITICAL
           ignore-unfixed: true

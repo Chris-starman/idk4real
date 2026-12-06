@@ -37,7 +37,8 @@ RUN --mount=type=bind,source=pom.xml,target=pom.xml \
 FROM tomcat:10.1-jre21
 
 # Keep Tomcat's runtime directories writable when running without root.
-RUN chown -R 1000:1000 /usr/local/tomcat/webapps /usr/local/tomcat/logs /usr/local/tomcat/temp /usr/local/tomcat/work
+RUN mkdir -p /usr/local/tomcat/conf/Catalina/localhost \
+    && chown -R 1000:1000 /usr/local/tomcat/conf/Catalina /usr/local/tomcat/webapps /usr/local/tomcat/logs /usr/local/tomcat/temp /usr/local/tomcat/work
 
 USER 1000:1000
 
