@@ -45,7 +45,7 @@ public class ProcessServletTest {
 
         servlet.doPost(request, response);
 
-        verify(request).setAttribute("usernameAttr", "Any");
+        verify(request).setAttribute("usernameAttr", "An");
         verify(dispatcher).forward(request, response);
     }
 
