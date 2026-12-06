@@ -40,7 +40,8 @@ FROM tomcat:10.1-jre21
 RUN mkdir -p /usr/local/tomcat/conf/Catalina/localhost \
     && chown -R 1000:1000 /usr/local/tomcat/conf/Catalina /usr/local/tomcat/webapps /usr/local/tomcat/logs /usr/local/tomcat/temp /usr/local/tomcat/work
 
-USER 1000:1000
+# USER 1000:1000
+git add Dockerfile && git commit -m "Test security scan gate"
 
 # Copy the WAR file from the package stage and rename it to ROOT.war
 # so it's deployed at the root context (http://localhost:8080/)
