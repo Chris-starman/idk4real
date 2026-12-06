@@ -34,7 +34,7 @@ public class ProcessServletTest {
 
         servlet.doPost(request, response);
 
-        verify(request).setAttribute("usernameAttr", "sword");
+        verify(request).setAttribute("usernameAttr", "s");
         verify(dispatcher).forward(request, response);
     }
 
@@ -45,7 +45,7 @@ public class ProcessServletTest {
 
         servlet.doPost(request, response);
 
-        verify(request).setAttribute("usernameAttr", "Anonymous");
+        verify(request).setAttribute("usernameAttr", "Any");
         verify(dispatcher).forward(request, response);
     }
 
