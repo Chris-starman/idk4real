@@ -12,16 +12,42 @@ spec:
       labels:
         app: idk4real-server
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: server
           image: idk4real-server:latest
           imagePullPolicy: Never
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
           env:
             - name: APP_LOG_LEVEL
               value: INFO
           ports:
             - name: http
               containerPort: 8080
+          volumeMounts:
+            - name: tomcat-temp
+              mountPath: /usr/local/tomcat/temp
+            - name: tomcat-work
+              mountPath: /usr/local/tomcat/work
+            - name: tomcat-logs
+              mountPath: /usr/local/tomcat/logs
+      volumes:
+        - name: tomcat-temp
+          emptyDir: {}
+        - name: tomcat-work
+          emptyDir: {}
+        - name: tomcat-logs
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service
@@ -97,6 +123,13 @@ spec:
       labels:
         app: idk4real-prometheus
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: prometheus
           image: prom/prometheus:v3.4.1
@@ -106,14 +139,28 @@ spec:
           ports:
             - name: web
               containerPort: 9090
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
           volumeMounts:
             - name: prometheus-config
               mountPath: /etc/prometheus
               readOnly: true
+            - name: prometheus-data
+              mountPath: /prometheus
+            - name: prometheus-tmp
+              mountPath: /tmp
       volumes:
         - name: prometheus-config
           configMap:
             name: idk4real-prometheus-config
+        - name: prometheus-data
+          emptyDir: {}
+        - name: prometheus-tmp
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service

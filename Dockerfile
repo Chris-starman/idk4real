@@ -36,8 +36,10 @@ RUN --mount=type=bind,source=pom.xml,target=pom.xml \
 # Create a new stage for running the application with Tomcat.
 FROM tomcat:10.1-jre21
 
-# Remove default Tomcat webapps
-RUN rm -rf /usr/local/tomcat/webapps/ROOT
+# Keep Tomcat's runtime directories writable when running without root.
+RUN chown -R 1000:1000 /usr/local/tomcat/webapps /usr/local/tomcat/logs /usr/local/tomcat/temp /usr/local/tomcat/work
+
+USER 1000:1000
 
 # Copy the WAR file from the package stage and rename it to ROOT.war
 # so it's deployed at the root context (http://localhost:8080/)
