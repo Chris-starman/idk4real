@@ -30,7 +30,7 @@ jobs:
         run: ./mvnw --batch-mode clean verify
 
       - name: Scan source, dependencies, and configuration
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -43,7 +43,7 @@ jobs:
         run: docker build --tag "$IMAGE_NAME" .
 
       - name: Scan built container image
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: image
           image-ref: idk4real-server:${{ github.sha }}
