@@ -5,7 +5,7 @@
 <title>Name Tracker</title>
 </head>
 <body>
-<h2>Enter Ur Username</h2>
+<h2>Enter Your Username</h2>
 <form action="process" method="POST">
     <label for="username">Name:</label>
     <input type="text" id="username" name="username">
