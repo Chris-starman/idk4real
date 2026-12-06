@@ -1,29 +1,57 @@
-name: Build and Deploy Java Web App
+name: Build, Test, and Security Scan Java Web App
 
 on:
   push:
-    branches: [ "main" ] # Triggers the workflow whenever you push to main
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  build-test-scan:
     runs-on: ubuntu-latest
-
+    env:
+      IMAGE_NAME: idk4real-server:${{ github.sha }}
     steps:
-      - name: Checkout Source Code
+      - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
-          distribution: 'temurin'
-          cache: 'maven'
+          java-version: "21"
+          distribution: temurin
+          cache: maven
 
-      - name: Build WAR File with Maven
-        run: mvn clean package
+      - name: Run tests and package WAR
+        run: ./mvnw --batch-mode clean verify
 
-      # Example: Upload the built WAR as a GitHub artifact
-      - name: Upload WAR Artifact
+      - name: Scan source, dependencies, and configuration
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Build container image
+        run: docker build --tag "$IMAGE_NAME" .
+
+      - name: Scan built container image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: image
+          image-ref: idk4real-server:${{ github.sha }}
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Upload WAR artifact
         uses: actions/upload-artifact@v4
         with:
           name: web-app-war
