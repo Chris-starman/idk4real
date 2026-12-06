@@ -6,6 +6,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 
@@ -31,18 +34,28 @@ public class ProcessServletTest {
 
         servlet.doPost(request, response);
 
-        verify(request).setAttribute("usernameAttr", "Pyra");
+        verify(request).setAttribute("usernameAttr", "sword");
         verify(dispatcher).forward(request, response);
     }
 
     @Test
-    public void testDoPost_WithBlankUsername() throws Exception {
-        when(request.getParameter("username")).thenReturn("");
+    public void testDoPost_WithBlankUsernameUsesFallback() throws Exception {
+        when(request.getParameter("username")).thenReturn(" ");
         when(request.getRequestDispatcher("/result.jsp")).thenReturn(dispatcher);
 
         servlet.doPost(request, response);
 
-        verify(request).setAttribute("usernameAttr", "Sus");
+        verify(request).setAttribute("usernameAttr", "Anonymous");
         verify(dispatcher).forward(request, response);
+    }
+
+    @Test
+    public void testDoPost_RethrowsForwardFailure() throws Exception {
+        when(request.getParameter("username")).thenReturn("Ace");
+        when(request.getRequestDispatcher("/result.jsp")).thenReturn(dispatcher);
+        doThrow(new IOException("simulated forward failure"))
+                .when(dispatcher).forward(request, response);
+
+        assertThrows(IOException.class, () -> servlet.doPost(request, response));
     }
 }

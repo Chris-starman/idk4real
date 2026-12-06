@@ -2,11 +2,11 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>User Input Form</title>
+<title>Name Tracker</title>
 </head>
 <body>
-<h2>Enter Your Name</h2>
-<form action="result.jsp" method="POST">
+<h2>Enter Your Username</h2>
+<form action="process" method="POST">
     <label for="username">Name:</label>
     <input type="text" id="username" name="username">
     <input type="submit" value="Submit">
