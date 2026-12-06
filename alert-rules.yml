@@ -1,0 +1,30 @@
+groups:
+  - name: idk4real-application
+    interval: 10s
+    rules:
+      - alert: RepeatedInvalidSubmissions
+        expr: increase(app_invalid_input_total[5m]) >= 5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Repeated invalid form submissions
+          description: At least five blank or missing-username submissions occurred in five minutes.
+
+      - alert: SubmissionForwardFailures
+        expr: increase(app_form_submissions_total{outcome="failure"}[5m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: Form result forwarding failed
+          description: A form request failed while forwarding to result.jsp during the last five minutes.
+
+      - alert: ApplicationMetricsTargetDown
+        expr: up{job="idk4real-server"} == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Application metrics endpoint is unavailable
+          description: Prometheus has been unable to scrape the application's /metrics endpoint for at least one minute.
