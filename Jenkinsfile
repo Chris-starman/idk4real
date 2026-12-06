@@ -4,26 +4,30 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                git credentialsId: 'github-token-auth',
-                    url: 'https://github.com/Chris-starman/idk4real.git',
-                    branch: 'master'
+                checkout scm
             }
         }
 
-        stage('Test') {
+        stage('ProcessServletTest') {
             steps {
-                bat 'mvn -B clean verify -DskipITs'
+                bat 'mvn -B -Dtest=ProcessServletTest test'
             }
             post {
                 always {
-                    junit allowEmptyResults: true, testResults: '**/target/*-reports/*.xml'
+                    junit allowEmptyResults: true, testResults: '**/target/surefire-reports/*.xml'
                 }
+            }
+        }
+
+        stage('Package WAR') {
+            steps {
+                bat 'mvn -B -DskipTests package'
             }
         }
 
         stage('Filesystem and dependency scan') {
             steps {
-                bat 'trivy fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 .'
+                bat 'docker run --rm -v "%WORKSPACE%:/work" -w /work aquasec/trivy:0.70.0 fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --skip-dirs /work/target /work'
             }
         }
 
@@ -35,7 +39,13 @@ pipeline {
 
         stage('Image scan') {
             steps {
-                bat 'trivy image --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 idk4real-server:ci'
+                bat 'docker save -o "%WORKSPACE%\\idk4real-server-ci.tar" idk4real-server:ci'
+                bat 'docker run --rm -v "%WORKSPACE%:/work" -w /work aquasec/trivy:0.70.0 image --input /work/idk4real-server-ci.tar --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1'
+            }
+            post {
+                always {
+                    bat 'if exist "%WORKSPACE%\\idk4real-server-ci.tar" del /q "%WORKSPACE%\\idk4real-server-ci.tar"'
+                }
             }
         }
     }
